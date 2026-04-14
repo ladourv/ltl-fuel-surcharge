@@ -12,14 +12,14 @@ DEFAULT_DEMO_KEY = "demo_public_ltl_fuel_surcharge_readonly"
 CARRIERS: tuple[str, ...] = (
     "ODFL",
     "SAIA",
-    "EXLA",
-    "ABFS",
-    "RLCA",
-    "TFIN",
-    "CNWY",
+    "ESTES",
+    "ABF",
+    "RLC",
+    "TFORCE",
+    "XPO",
     "SEFL",
-    "AVRT",
-    "FXFE",
+    "AVERITT",
+    "FEDEX",
 )
 
 
@@ -54,7 +54,7 @@ def _normalize_carrier(carrier: str) -> str:
 
 
 def _parse(carrier: str, payload: dict) -> FuelSurcharge:
-    rows: Iterable[dict] = payload.get("history") or payload.get("data") or []
+    rows: Iterable[dict] = payload.get("weeks") or []
     rows = list(rows)
     if not rows:
         raise LTLError(f"No surcharge rows returned for {carrier}")
@@ -62,7 +62,7 @@ def _parse(carrier: str, payload: dict) -> FuelSurcharge:
     verifiability = payload.get("_verifiability", {})
     return FuelSurcharge(
         carrier=carrier,
-        effective_date=row["effective_date"],
+        effective_date=str(row["effective_date"]),
         fuel_surcharge_pct=float(row["fuel_surcharge_pct"]),
         doe_diesel_price_usd=(
             float(row["doe_diesel_price_usd"])
@@ -91,10 +91,13 @@ def get_fuel_surcharge(
     Get your own free API key at https://nexusfeed.dev (100 calls/day).
     """
     code = _normalize_carrier(carrier)
-    url = f"{API_BASE}/v1/ltl/fuel-surcharge/{code}"
+    url = f"{API_BASE}/v1/ltl/fuel-surcharge"
     try:
         resp = httpx.get(
-            url, params={"weeks": weeks}, headers=_headers(api_key), timeout=timeout
+            url,
+            params={"carriers": code, "weeks": weeks},
+            headers=_headers(api_key),
+            timeout=timeout,
         )
     except httpx.HTTPError as exc:
         raise LTLError(f"Network error contacting upstream: {exc}") from exc
@@ -112,11 +115,13 @@ async def get_fuel_surcharge_async(
 ) -> FuelSurcharge:
     """Async variant of :func:`get_fuel_surcharge`."""
     code = _normalize_carrier(carrier)
-    url = f"{API_BASE}/v1/ltl/fuel-surcharge/{code}"
+    url = f"{API_BASE}/v1/ltl/fuel-surcharge"
     async with httpx.AsyncClient(timeout=timeout) as client:
         try:
             resp = await client.get(
-                url, params={"weeks": weeks}, headers=_headers(api_key)
+                url,
+                params={"carriers": code, "weeks": weeks},
+                headers=_headers(api_key),
             )
         except httpx.HTTPError as exc:
             raise LTLError(f"Network error contacting upstream: {exc}") from exc

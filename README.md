@@ -31,18 +31,18 @@ pip install ltl-fuel-surcharge
 
 ## Supported carriers
 
-| SCAC | Carrier |
+| Code | Carrier |
 |------|---------|
-| ODFL | Old Dominion Freight Line |
-| SAIA | Saia |
-| EXLA | Estes Express |
-| ABFS | ABF Freight |
-| RLCA | R+L Carriers |
-| TFIN | TForce Freight |
-| CNWY | XPO Logistics |
-| SEFL | Southeastern Freight Lines |
-| AVRT | Averitt Express |
-| FXFE | FedEx Freight |
+| `ODFL` | Old Dominion Freight Line |
+| `SAIA` | Saia |
+| `ESTES` | Estes Express |
+| `ABF` | ABF Freight |
+| `RLC` | R+L Carriers |
+| `TFORCE` | TForce Freight |
+| `XPO` | XPO Logistics |
+| `SEFL` | Southeastern Freight Lines |
+| `AVERITT` | Averitt Express |
+| `FEDEX` | FedEx Freight |
 
 ## Usage
 
